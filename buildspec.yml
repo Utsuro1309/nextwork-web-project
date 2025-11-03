@@ -1,0 +1,29 @@
+version: 0.2
+
+phases:
+# install: is the "prep work" phase - here, we're telling CodeBuild to use Java 8
+  install:
+    runtime-versions:
+      java: corretto8
+# pre_build: are tasks to do before the main building starts. Here, we're grabbing a security token so we can access our dependencies
+  pre_build:
+    commands:
+      - echo Logging in to AWS CodeArtifact...
+      - CODEARTIFACT_AUTH_TOKEN=`aws codeartifact get-authorization-token --domain nextwork --domain-owner 375932812951 --region ap-southeast-2 --query authorizationToken --output text`
+      - export CODEARTIFACT_AUTH_TOKEN
+# build: is where the actual building happens. We're using Maven (a popular Java build tool) to compile our code
+  build:
+    commands:
+      - echo Build started on `date`
+      - mvn clean install -s settings.xml
+# post_build: are the finishing touches after the main build is done. Here, we're packaging everything into a WAR file (a format for web applications)
+  post_build:
+    commands:
+      - echo Build completed on `date`
+      - echo Packaging artifacts...
+      - mvn package -s settings.xml
+# artifacts tells CodeBuild which files to save as the output of the build. In our case, we want that WAR file we created during the post_build phase
+artifacts:
+  files:
+    - target/*.war
+  discard-paths: no
