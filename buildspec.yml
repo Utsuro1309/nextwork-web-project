@@ -25,5 +25,7 @@ phases:
 # artifacts tells CodeBuild which files to save as the output of the build. In our case, we want that WAR file we created during the post_build phase
 artifacts:
   files:
-    - target/*.war
+    - target/nextwork-web-project.war
+    - appspec.yml
+    - scripts/**/*
   discard-paths: no
